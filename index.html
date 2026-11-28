@@ -1455,7 +1455,10 @@ function rJab() {
     html += '<tr>' +
       '<td style="font-weight:500">' + r.name + '</td>' +
       '<td><span class="badge ' + stBadge + '" style="font-size:10px">' + r.stimme + '</span></td>' +
-      '<td style="text-align:right">' + fNum(r.vjGenommen) + '</td>' +
+      '<td style="text-align:right">' + fNum(r.vjGenommen) +
+        (r.vjGenommen<PFLICHT && r.vjGenommenPflicht>r.vjGenommen
+          ? '<div style="font-size:10px;color:var(--txd)">+ ' + fNum(Math.min(PFLICHT,r.vjGenommenPflicht)-r.vjGenommen) + ' nachgeholt</div>' : '') +
+        '</td>' +
       '<td style="text-align:right;color:var(--txm)">' + (r.vjOffen > 0 ? fNum(r.vjOffen) : '-') + '</td>' +
       vjRestCell +
       '<td style="text-align:right">' + fNum(r.ljGenommen) + '</td>' +

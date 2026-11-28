@@ -527,6 +527,7 @@ function renderProfil(m){
     if (ljBonus>0 && a.datum===ljStart) return s+ljBonus;
     return s+wt(a);
   },0);
+  var vjNachgeholt = vjGnAnzeige>=PFLICHT ? 0 : Math.max(0, Math.min(PFLICHT,vjGn)-vjGnAnzeige);
   var vjRest=Math.max(0,PFLICHT-vjGn);
   var ljRest=Math.max(0,PFLICHT-ljGn);
 
@@ -539,7 +540,8 @@ function renderProfil(m){
     '<span class="badge bp">'+fNum(ljRest)+' noch offen</span>';
 
   document.getElementById('p-jab').innerHTML=
-    jabItem((yr-1)+' genommen',fNum(vjGnAnzeige)+' / '+PFLICHT)+
+    jabItem((yr-1)+' genommen',fNum(vjGnAnzeige)+' / '+PFLICHT+
+      (vjNachgeholt>0?'<div style="font-size:11px;font-weight:400;color:var(--txm);margin-top:3px">+ '+fNum(vjNachgeholt)+' nachgeholt bis 31.03.'+yr+'</div>':''))+
     jabItem((yr-1)+' Pflicht',vjRestHtml)+
     jabItem(yr+' genommen',fNum(ljGnAnzeige)+' / '+PFLICHT)+
     jabItem(yr+' Pflicht',ljRestHtml);
