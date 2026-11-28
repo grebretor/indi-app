@@ -118,6 +118,15 @@ textarea{min-height:80px;resize:vertical;}
 .jsc{background:var(--sur);border:1px solid var(--brd);padding:10px 12px;border-radius:3px;}
 .jsl{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--txd);}
 .jsv{font-size:22px;font-weight:300;margin-top:2px;}
+.rw{width:100%;background:var(--sur);border:1px solid var(--brd);border-radius:4px;overflow:hidden;}
+.rw-row,.rw-sum{display:flex;align-items:baseline;gap:10px;padding:10px 14px;}
+.rw-row{border-bottom:1px solid var(--brd);}
+.rw-op{width:16px;text-align:center;font-size:18px;font-weight:600;color:var(--gld);flex-shrink:0;}
+.rw-l{flex:1;font-size:13px;color:var(--txm);}
+.rw-v{font-size:20px;font-weight:300;font-variant-numeric:tabular-nums;text-align:right;}
+.rw-sum{background:var(--gldd);border-top:2px solid var(--gld);padding:14px;}
+.rw-sum .rw-l{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gld);}
+.rw-sum .rw-v{font-size:34px;font-weight:400;line-height:1.1;}
 .kf{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
 .mob-nb{display:block;width:100%;background:none;border:none;border-bottom:1px solid var(--brd);padding:14px 20px;font-size:13px;text-align:left;cursor:pointer;color:var(--txm);font-family:inherit;}
 .mob-nb:hover,.mob-nb:active{background:var(--sur2);}
@@ -1534,9 +1543,23 @@ function rKto(){
   var gnJahr = D.a.filter(function(a){
     return a.mid===_kId && a.status==='genommen' && a.datum>=yrStart && a.datum<=yrEnd;
   }).reduce(function(s,a){return s+wt(a);},0);
+  // Rechenweg: Stand + Gutschriften (laufendes Jahr) - genommen - beantragt/genehmigt = verfügbar
+  var gutAll = D.g.filter(function(g){return g.mid===_kId;}).reduce(function(s,g){return s+parseFloat(g.anzahl);},0);
+  var gutJahr = gutAll - gutVj;
+  var verf = standVj + gutJahr - gnJahr - (c.b+c.g);
+  function rwRow(op,l,v,col){
+    return '<div class="rw-row"><span class="rw-op">'+op+'</span><span class="rw-l">'+l+'</span>'+
+      '<span class="rw-v" style="color:'+col+'">'+v+'</span></div>';
+  }
   document.getElementById('k-ko').innerHTML=
-    jsc('Stand 31.12.'+(D.yr-1),standVj,'var(--txd)')+jsc('Frei',c.frei,'var(--gld)')+
-    jsc('Beantragt',c.b,'var(--amb)')+jsc('Genehmigt',c.g,'var(--grn)')+jsc('Genommen '+D.yr,gnJahr,'var(--txd)');
+    '<div class="rw">'+
+    rwRow('', 'Stand 31.12.'+(D.yr-1), fNum(standVj), 'var(--txt)')+
+    rwRow('+', 'Gutschriften '+D.yr, fNum(gutJahr), 'var(--grn)')+
+    rwRow('&minus;', 'genommen '+D.yr, fNum(gnJahr), 'var(--txm)')+
+    rwRow('&minus;', 'beantragt &amp; genehmigt', fNum(c.b+c.g), 'var(--amb)')+
+    '<div class="rw-sum"><span class="rw-op">=</span><span class="rw-l">Verfügbare Indis</span>'+
+    '<span class="rw-v" style="color:'+(verf>0?'var(--grn)':'var(--red)')+'">'+fNum(verf)+'</span></div>'+
+    '</div>';
   var t=td();
   var vg=D.a.filter(function(a){return a.mid===_kId&&(_kF==='b'?a.datum<=t:_kF==='a'?a.datum>=t:true);})
     .map(function(a){return {typ:'antrag',datum:a.datum,status:a.status,umfang:a.umfang,wert:wt(a),bem:a.bemerkung||'',abl:a.ablehnungsgrund||''};})
