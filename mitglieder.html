@@ -899,8 +899,8 @@ function renderKto() {
     '<div class="rw">' +
     rwRow('', 'Stand 31.12.'+(yr-1), fNum(standVj2), 'var(--txt)') +
     rwRow('+', 'Gutschriften '+yr, fNum(gutJahr2), 'var(--grn)') +
-    rwRow('&minus;', 'Genommen '+yr, fNum(gnJahr2), 'var(--txm)') +
-    rwRow('&minus;', 'Beantragt &amp; genehmigt', fNum(c2.b+c2.g), 'var(--amb)') +
+    rwRow('&minus;', 'genommen '+yr, fNum(gnJahr2), 'var(--txm)') +
+    rwRow('&minus;', 'beantragt &amp; genehmigt', fNum(c2.b+c2.g), 'var(--amb)') +
     '<div class="rw-sum"><span class="rw-op">=</span><span class="rw-l">Verfügbare Indis</span>' +
     '<span class="rw-v" style="color:'+(verf2>0?'var(--grn)':'var(--red)')+'">'+fNum(verf2)+'</span></div>' +
     '</div>';
