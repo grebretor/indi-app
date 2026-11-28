@@ -42,7 +42,7 @@ select:focus{border-color:var(--gld);}
 .profil-name{font-size:26px;font-weight:300;color:var(--gld);}
 .profil-stimme{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--txd);margin-top:3px;}
 
-.karten{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.karten{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-bottom:20px;align-items:stretch;}
 .karte{background:var(--sur);border:1px solid var(--brd);padding:14px 16px;border-radius:4px;text-align:center;}
 .karte-label{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--txd);margin-bottom:6px;}
 .karte-wert{font-size:28px;font-weight:300;}
@@ -50,6 +50,9 @@ select:focus{border-color:var(--gld);}
 .karte-wert.grn{color:var(--grn);}
 .karte-wert.amb{color:var(--amb);}
 .karte-wert.red{color:var(--red);}
+.karte.hl{border:2px solid var(--gld);background:var(--gldd);padding:18px 16px;box-shadow:0 2px 10px rgba(107,80,24,.15);display:flex;flex-direction:column;justify-content:center;}
+.karte.hl .karte-label{font-size:11px;font-weight:700;color:var(--gld);letter-spacing:.16em;}
+.karte.hl .karte-wert{font-size:48px;font-weight:400;line-height:1.1;}
 
 .section{background:var(--sur);border:1px solid var(--brd);border-radius:4px;margin-bottom:16px;overflow:hidden;}
 .section-title{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--txd);padding:12px 16px;background:var(--sur2);border-bottom:1px solid var(--brd);}
@@ -115,11 +118,14 @@ select:focus{border-color:var(--gld);}
   .profil-name{font-size:22px;}
   .profil-header{margin:16px 0 14px;}
 
-  /* Karten: 2 Spalten statt 3 */
-  .karten{grid-template-columns:1fr 1fr;}
+  /* Karten: 2 Spalten */
+  .karten{grid-template-columns:1fr 1.4fr;}
   .karte{padding:12px;}
   .karte-wert{font-size:24px;}
   .karte-label{font-size:8px;}
+  .karte.hl{padding:14px 12px;}
+  .karte.hl .karte-label{font-size:10px;}
+  .karte.hl .karte-wert{font-size:40px;}
 
   /* Jahresübersicht */
   .jab-grid{grid-template-columns:1fr;}
@@ -148,9 +154,9 @@ select:focus{border-color:var(--gld);}
 
 /* Extra klein (iPhone SE etc.) */
 @media(max-width:380px){
-  .karten{grid-template-columns:1fr;}
   .profil-name{font-size:20px;}
   .karte-wert{font-size:20px;}
+  .karte.hl .karte-wert{font-size:34px;}
 }
 .btn-step{width:100%;text-align:center;margin-bottom:10px;padding:13px 18px;font-size:12px;display:block;}
 .step-nr{opacity:.6;margin-right:4px;}
@@ -433,9 +439,8 @@ function renderProfil(m){
   }).reduce(function(s,a){return s+wt(a);},0);
 
   document.getElementById('p-karten').innerHTML=
-    karte('Stand 31.12.'+(yr-1),fNum(standVj),'gld')+
-    karte('Frei '+yr,fNum(c.frei),c.frei>0?'grn':'red')+
-    karte('Genommen '+yr,fNum(gnJahr),'');
+    karte('Genommen '+yr,fNum(gnJahr),'')+
+    karte('Verfügbare Indis',fNum(c.frei),c.frei>0?'grn':'red',true);
 
   // Jahresabschluss
   document.getElementById('p-jab-yr').textContent = yr;
@@ -598,8 +603,8 @@ function renderKalender(mid,yr,t){
   }).join('');
 }
 
-function karte(l,v,c){
-  return '<div class="karte"><div class="karte-label">'+l+'</div><div class="karte-wert '+c+'">'+v+'</div></div>';
+function karte(l,v,c,hl){
+  return '<div class="karte'+(hl?' hl':'')+'"><div class="karte-label">'+l+'</div><div class="karte-wert '+c+'">'+v+'</div></div>';
 }
 function jabItem(l,v){
   return '<div class="jab-item"><div class="jab-label">'+l+'</div><div class="jab-wert">'+v+'</div></div>';
@@ -879,10 +884,9 @@ function renderKto() {
 
   document.getElementById('kto-stats').innerHTML =
     mkStat('Stand 31.12.'+(yr-1), fNum(standVj2), 'var(--txd)') +
-    mkStat('Frei '+yr, fNum(c2.frei), c2.frei>=0?'var(--gld)':'var(--red)') +
-    mkStat('Beantragt', fNum(c2.b), 'var(--amb)') +
-    mkStat('Genehmigt', fNum(c2.g), 'var(--grn)') +
-    mkStat('Genommen '+yr, fNum(gnJahr2), 'var(--txd)');
+    mkStat('Genommen '+yr, fNum(gnJahr2), 'var(--txd)') +
+    mkStat('Beantragt &amp; genehmigt', fNum(c2.b+c2.g), 'var(--amb)') +
+    mkStat('Frei '+yr, fNum(c2.frei), c2.frei>=0?'var(--gld)':'var(--red)');
 
   var t2 = td();
   var ul2 = {ganz:'Ganzer Tag',erste:'1. Dienst',zweite:'2. Dienst'};
